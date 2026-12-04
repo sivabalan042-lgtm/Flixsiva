@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlixMirror - Movie Streaming</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#080b14;color:#fff;
+  font-family:Arial,sans-serif;
+}
+header{
+  height:70px;background:#090d18;
+  display:flex;align-items:center;gap:20px;
+  padding:0 22px;position:sticky;top:0;
+  z-index:10;border-bottom:1px solid #202536;
+}
+.logo{font-size:27px;font-weight:bold;white-space:nowrap}
+.logo span{color:#ff0750}
+.search{flex:1}
+.search input{
+  width:100%;padding:14px 18px;
+  border-radius:30px;border:none;
+  background:#171e30;color:white;
+  font-size:15px;outline:none;
+}
+button{cursor:pointer;border:none}
+.premium{
+  background:#5900a9;color:white;
+  border-radius:25px;padding:12px 18px;
+}
+.layout{display:flex}
+.sidebar{
+  width:190px;flex-shrink:0;padding:20px 12px;
+  background:#090d18;min-height:100vh;
+}
+.sidebar button{
+  width:100%;padding:14px 12px;
+  text-align:left;background:transparent;
+  color:#c6cada;border-radius:10px;
+  font-size:15px;margin-bottom:5px;
+}
+.sidebar button:hover,.sidebar button.active{
+  background:#ed0648;color:white;
+}
+.sidebar h4{margin:22px 10px;color:#888}
+main{flex:1;min-width:0;padding:20px}
+.hero{
+  min-height:300px;border-radius:18px;
+  padding:35px;display:flex;align-items:center;
+  background:linear-gradient(90deg,#050711 5%,transparent 100%),
+  url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1400&q=80') center/cover;
+  border:1px solid #252b3d;
+}
+.hero-content{max-width:480px}
+.tag{color:#ff1258;font-weight:bold;margin-bottom:15px}
+.hero h1{font-size:48px;margin-bottom:12px}
+.hero p{color:#d1d1d1;margin-bottom:20px;line-height:1.5}
+.btn{
+  background:#f0064c;color:white;
+  padding:13px 22px;border-radius:28px;
+  font-weight:bold;margin-right:8px;
+}
+.btn.secondary{background:#252b3d}
+.section{margin-top:28px}
+.section-head{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:15px;
+}
+.section-head h2{font-size:22px}
+.section-head h2:before{
+  content:"";display:inline-block;width:5px;
+  height:22px;background:#ff0750;
+  margin-right:12px;vertical-align:middle;
+  border-radius:5px;
+}
+.section-head a{color:#ff0750;cursor:pointer}
+.movies{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:14px;
+}
+.movie{cursor:pointer;min-width:0}
+.poster{
+  position:relative;overflow:hidden;
+  border-radius:12px;border:1px solid #30364a;
+  aspect-ratio:2/3;background:#141927;
+}
+.poster img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .3s;
+}
+.movie:hover img{transform:scale(1.06)}
+.movie h3{
+  font-size:14px;margin-top:9px;
+  overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.movie p{font-size:12px;color:#9299aa;margin-top:5px}
+.rating{
+  position:absolute;top:8px;left:8px;
+  background:#ff0750;padding:5px 8px;
+  font-size:11px;border-radius:6px;
+}
+footer{text-align:center;padding:30px;color:#778094}
+.modal{
+  display:none;position:fixed;inset:0;
+  background:#000d;z-index:30;
+  align-items:center;justify-content:center;
+  padding:15px;
+}
+.modal-box{
+  background:#151b2b;border-radius:15px;
+  max-width:650px;width:100%;
+  padding:22px;max-height:90vh;overflow:auto;
+}
+.modal-box img{width:150px;border-radius:10px;float:left;margin:0 18px 15px 0}
+.modal-box h2{margin:10px 0}
+.modal-box p{color:#bbb;line-height:1.5;margin:10px 0}
+.close{float:right;background:#333;color:white;padding:8px 13px;border-radius:8px}
+video{width:100%;margin-top:15px;background:black}
+@media(max-width:1000px){.movies{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:650px){
+ header{padding:10px;gap:10px;height:auto;flex-wrap:wrap}
+ .logo{font-size:22px}
+ .premium{display:none}
+ .search{order:3;flex-basis:100%}
+ .sidebar{width:65px;padding:10px 5px}
+ .sidebar button{font-size:0;text-align:center;padding:13px 3px}
+ .sidebar button:first-letter{font-size:20px}
+ .sidebar h4{display:none}
+ main{padding:12px}
+ .hero{min-height:220px;padding:20px}
+ .hero h1{font-size:30px}
+ .hero p{font-size:13px}
+ .movies{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .movie h3{font-size:12px}
+ .section-head h2{font-size:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">▶ Flix<span>Mirror</span></div>
+  <div class="search">
+    <input id="search" placeholder="🔍 Search Movies, Web Series..." oninput="render()">
+  </div>
+  <button class="premium" onclick="alert('Premium plan coming soon')">👑 Premium</button>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <button class="active" onclick="setCat('All',this)">🏠 Home</button>
+  <button onclick="setCat('Movie',this)">🎬 Movies</button>
+  <button onclick="setCat('Series',this)">📺 Web Series</button>
+  <button onclick="setCat('Trending',this)">🔥 Trending</button>
+  <button onclick="setCat('Favorites',this)">🔖 My List</button>
+  <h4>Genres</h4>
+  <button onclick="setCat('Action',this)">Action</button>
+  <button onclick="setCat('Comedy',this)">Comedy</button>
+  <button onclick="setCat('Drama',this)">Drama</button>
+  <button onclick="setCat('Thriller',this)">Thriller</button>
+  <button onclick="setCat('Sci-Fi',this)">Sci-Fi</button>
+  <button onclick="setCat('Romance',this)">Romance</button>
+</aside>
+
+<main>
+<section class="hero">
+ <div class="hero-content">
+   <div class="tag">⭐ FEATURED MOVIE</div>
+   <h1>Movie Night</h1>
+   <p>Discover the latest movies, blockbuster hits and your favorite entertainment in one place.</p>
+   <button class="btn" onclick="showMovie(movies[0])">▶ Explore Now</button>
+   <button class="btn secondary" onclick="setCat('All')">More Info</button>
+ </div>
+</section>
+
+<div class="section">
+ <div class="section-head">
+   <h2 id="sectionTitle">Latest Movies</h2>
+   <a onclick="setCat('All')">View All →</a>
+ </div>
+ <div class="movies" id="movieGrid"></div>
+</div>
+
+<footer>FlixMirror • Movie Discovery Website<br>© 2026</footer>
+</main>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="modal-box">
+   <button class="close" onclick="closeModal()">✕ Close</button>
+   <div id="details"></div>
+ </div>
+</div>
+
+<script>
+const movies=[
+ {title:"Jailer 2",genre:"Action",year:2026,type:"Movie",rating:"9.0",img:"https://image.tmdb.org/t/p/w500/8p2D2j6m7fXK8j6J9o9J8g.jpg"},
+ {title:"Pushpa 2",genre:"Action",year:2024,type:"Movie",rating:"8.2",img:"https://image.tmdb.org/t/p/w500/1k5r8wWZ3gV8mV9J5jQ.jpg"},
+ {title:"Kalki 2898 AD",genre:"Sci-Fi",year:2024,type:"Movie",rating:"8.5",img:"https://image.tmdb.org/t/p/w500/3VQj6m8j8j5V5.jpg"},
+ {title:"GOAT",genre:"Action",year:2024,type:"Movie",rating:"7.5",img:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg"},
+ {title:"Devara",genre:"Action",year:2024,type:"Movie",rating:"7.8",img:"https://image.tmdb.org/t/p/w500/7d4f7a.jpg"},
+ {title:"Family Star",genre:"Drama",year:2024,type:"Movie",rating:"6.5",img:"https://image.tmdb.org/t/p/w500/8zZ7.jpg"},
+ {title:"Dune Part Two",genre:"Sci-Fi",year:2024,type:"Movie",rating:"8.8",img:"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg"},
+ {title:"Inside Out 2",genre:"Comedy",year:2024,type:"Movie",rating:"8.0",img:"https://image.tmdb.org/t/p/w500/2e2c.jpg"},
+ {title:"Spider-Man",genre:"Action",year:2021,type:"Movie",rating:"8.4",img:"https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg"},
+ {title:"Avatar",genre:"Sci-Fi",year:2022,type:"Movie",rating:"7.8",img:"https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg"},
+ {title:"Oppenheimer",genre:"Drama",year:2023,type:"Movie",rating:"8.9",img:"https://image.tmdb.org/t/p/w500/ptpr0kGAckfQkJeJIt8st5dglvd.jpg"},
+ {title:"KGF Chapter 2",genre:"Action",year:2022,type:"Movie",rating:"8.3",img:"https://image.tmdb.org/t/p/w500/kh.jpg"},
+ {title:"The Batman",genre:"Action",year:2022,type:"Movie",rating:"7.8",img:"https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg"},
+ {title:"RRR",genre:"Drama",year:2022,type:"Movie",rating:"8.0",img:"https://image.tmdb.org/t/p/w500/u0XUBNQ0.jpg"},
+ {title:"Bahubali",genre:"Action",year:2015,type:"Movie",rating:"8.0",img:"https://image.tmdb.org/t/p/w500/baahubali.jpg"},
+ {title:"Wednesday",genre:"Series",year:2022,type:"Series",rating:"8.1",img:"https://image.tmdb.org/t/p/w500/9PFonBhy4cQy7Jz20NpMygczOkv.jpg"}
+];
+
+let category="All";
+let favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
+
+function render(){
+ const query=document.getElementById("search").value.toLowerCase();
+ let list=movies.filter(m=>
+  m.title.toLowerCase().includes(query)||
+  m.genre.toLowerCase().includes(query)
+ );
+ if(category==="Favorites")list=list.filter(m=>favorites.includes(m.title));
+ else if(category==="Trending")list=list.filter(m=>Number(m.rating)>=8);
+ else if(category!=="All"&&category!=="Movie"&&category!=="Series")list=list.filter(m=>m.genre===category);
+ else if(category!=="All")list=list.filter(m=>m.type===category);
+ document.getElementById("sectionTitle").textContent=category==="All"?"Latest Movies":category;
+ document.getElementById("movieGrid").innerHTML=list.map(m=>`
+ <div class="movie" onclick="showMovieByTitle('${m.title}')">
+  <div class="poster">
+   <img src="${m.img}" alt="${m.title}" loading="lazy" onerror="this.src='https://placehold.co/300x450/151b2b/ff0750?text=Movie+Poster'">
+   <span class="rating">★ ${m.rating}</span>
+  </div>
+  <h3>${m.title}</h3>
+  <p>${m.year} • ${m.genre}</p>
+ </div>`).join("");
+}
+function setCat(c,btn){
+ category=c;
+ document.querySelectorAll(".sidebar button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ render();
+}
+function showMovieByTitle(title){
+ showMovie(movies.find(m=>m.title===title));
+}
+function showMovie(m){
+ document.getElementById("modal").style.display="flex";
+ document.getElementById("details").innerHTML=`
+ <img src="${m.img}" onerror="this.src='https://placehold.co/300x450/151b2b/ff0750?text=Movie'">
+ <h2>${m.title}</h2>
+ <p>⭐ ${m.rating} • ${m.year} • ${m.genre}</p>
+ <p>Discover movie information and watch available official trailers or authorized streams.</p>
+ <button class="btn" onclick="playDemo()">▶ Watch Trailer</button>
+ <button class="btn secondary" onclick="toggleFav('${m.title}')">${favorites.includes(m.title)?"♥ Saved":"＋ My List"}</button>
+ <div id="player"></div>
+ <div style="clear:both"></div>`;
+}
+function playDemo(){
+ document.getElementById("player").innerHTML=`
+ <p>Sample demo video player</p>
+ <video controls>
+ <source src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+ </video>`;
+}
+function toggleFav(title){
+ if(favorites.includes(title))favorites=favorites.filter(x=>x!==title);
+ else favorites.push(title);
+ localStorage.setItem("favorites",JSON.stringify(favorites));
+ closeModal();render();
+}
+function closeModal(){document.getElementById("modal").style.display="none"}
+render();
+</script>
+</body>
+</html>
